@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why School Matters: a 20-minute class session</title>
+<style>
+:root{--board:#16263f;--board2:#1f3556;--chalk:#f3f1ea;--dim:#a9b7cc;--amber:#ffb703;--mint:#7bd9b0;--line:#34507a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--board);color:var(--chalk);font:18px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:28px 5vw 8px}
+h1{font:700 clamp(30px,5vw,56px)/1.1 Georgia,"Times New Roman",serif;margin:0 0 6px;max-width:18ch}
+header p{margin:0;color:var(--dim);max-width:60ch}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:18px 5vw 0;border-bottom:2px solid var(--line)}
+nav button{background:none;border:0;color:var(--dim);font:inherit;font-weight:600;padding:10px 18px;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
+nav button[aria-selected=true]{color:var(--chalk);border-color:var(--amber)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+main{padding:28px 5vw 60px;max-width:1100px}
+section[hidden]{display:none}
+h2{font:700 28px/1.2 Georgia,serif;margin:0 0 6px}
+.sub{color:var(--dim);margin:0 0 22px;max-width:62ch}
+label{display:block;font-size:15px;color:var(--dim);margin-bottom:4px}
+input,select,textarea{background:var(--board2);border:1px solid var(--line);color:var(--chalk);font:inherit;padding:8px 10px;border-radius:6px;width:100%}
+.row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.row>div{flex:1 1 180px}
+.btn{background:var(--amber);color:#1a1a1a;border:0;font:inherit;font-weight:700;padding:10px 20px;border-radius:6px;cursor:pointer}
+.btn.alt{background:var(--board2);color:var(--chalk);border:1px solid var(--line)}
+.bar{display:grid;grid-template-columns:150px 1fr 120px;gap:12px;align-items:center;margin:10px 0}
+.track{background:var(--board2);height:28px;border-radius:4px;overflow:hidden}
+.fill{height:100%;background:var(--mint);transition:width .4s}
+.bar.pick .fill{background:var(--amber)}
+.big{font:700 clamp(24px,4vw,40px)/1.2 Georgia,serif;color:var(--amber);margin:22px 0 4px}
+.note{font-size:14px;color:var(--dim)}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.chip{background:var(--board2);border:1px solid var(--mint);color:var(--mint);padding:6px 16px;border-radius:99px;font-weight:600}
+.card{background:var(--board2);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin-top:20px}
+.poll{margin-bottom:28px}
+.opt{display:grid;grid-template-columns:minmax(150px,260px) 1fr 60px;gap:12px;align-items:center;margin:8px 0}
+.opt button{text-align:left;background:var(--board2);color:var(--chalk);border:1px solid var(--line);padding:8px 12px;border-radius:6px;font:inherit;cursor:pointer}
+.opt button:hover{border-color:var(--amber)}
+.step{padding:14px 18px;border-left:5px solid var(--line);margin:10px 0;color:var(--dim)}
+.step.now{border-color:var(--amber);color:var(--chalk);background:var(--board2)}
+.step b{color:var(--chalk)}
+.clock{font:700 64px/1 Georgia,serif;color:var(--amber);margin:12px 0}
+@media(max-width:640px){.bar{grid-template-columns:1fr}.opt{grid-template-columns:1fr}}
+@media print{body{background:#fff;color:#000}nav,.btn{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Why does school matter to you?</h1>
+  <p>A 20-minute session any teacher can run. Open it on the classroom screen, pick a tab, and let students do the thinking.</p>
+</header>
+<nav role="tablist" id="tabs">
+  <button role="tab" data-tab="lesson" aria-selected="true">Lesson plan</button>
+  <button role="tab" data-tab="paths" aria-selected="false">Two paths</button>
+  <button role="tab" data-tab="goal" aria-selected="false">My goal</button>
+  <button role="tab" data-tab="poll" aria-selected="false">Class poll</button>
+</nav>
+<main>
+
+<section id="lesson">
+  <h2>Run the session</h2>
+  <p class="sub">Choose your class, press Start, and follow the highlighted step.</p>
+  <div class="row"><div style="max-width:260px"><label for="band">Class group</label>
+    <select id="band"><option value="p">Primary (Classes 1-5)</option><option value="m">Middle (Classes 6-8)</option><option value="s">Secondary (Classes 9-12)</option></select></div></div>
+  <div class="clock" id="clock" aria-live="off">20:00</div>
+  <button class="btn" id="start">Start</button> <button class="btn alt" id="reset">Reset</button>
+  <div id="steps"></div>
+</section>
+
+<section id="paths" hidden>
+  <h2>Two paths</h2>
+  <p class="sub">Compare what a career could earn if a student stops at one level or continues. The numbers below are examples. Replace them with real figures from your area.</p>
+  <div class="row">
+    <div><label for="stopAt">Student stops after</label><select id="stopAt"></select></div>
+    <div><label for="goTo">Student continues to</label><select id="goTo"></select></div>
+    <div><label for="years">Working years</label><input id="years" type="number" min="10" max="50" value="40"></div>
+  </div>
+  <div id="bars"></div>
+  <div class="big" id="gain"></div>
+  <p class="note" id="gainNote"></p>
+  <div class="card"><b>Edit monthly income (₹) for each level</b><div class="row" id="edit" style="margin-top:12px"></div>
+  <p class="note">Money is one reason to learn. Ask the class: what else does education give you that has no price?</p></div>
+</section>
+
+<section id="goal" hidden>
+  <h2>My goal</h2>
+  <p class="sub">Pick a dream job and see which school subjects build it.</p>
+  <div class="row">
+    <div><label for="job">I want to become a</label><select id="job"></select></div>
+    <div><label for="hard">The subject I find hardest</label><input id="hard" placeholder="e.g. Maths"></div>
+    <div><label for="act">One thing I will do this week</label><input id="act" placeholder="e.g. Practise 10 sums daily"></div>
+  </div>
+  <button class="btn" id="make">Show my plan</button>
+  <div class="card" id="plan" hidden></div>
+</section>
+
+<section id="poll" hidden>
+  <h2>Class poll</h2>
+  <p class="sub">Ask by show of hands. Tap an option once per raised hand and talk about the result.</p>
+  <div id="polls"></div>
+  <button class="btn alt" id="clear">Clear all votes</button>
+</section>
+
+</main>
+<script>
+const $=s=>document.querySelector(s), fmt=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+
+/* Tabs */
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!==b.dataset.tab);
+});
+
+/* Lesson plan */
+const hooks={p:"Ask: What do you want to be when you grow up? What do you think that person learns at school?",
+ m:"Ask: Name one thing you learned this year that you already used outside class.",
+ s:"Ask: In five years, where do you want to be? Which of today's subjects does that need?"};
+const steps=[[0,3,"Hook",()=>hooks[$("#band").value]],
+ [3,8,"Two paths","Open the Two paths tab. Let students guess the gap before you reveal it."],
+ [8,13,"My goal","Open My goal. Each student picks a job and writes one action for this week."],
+ [13,17,"Class poll","Run the poll. Ask a student who voted for each option to explain why."],
+ [17,20,"One promise","Every student says one sentence: This week I will ..."]];
+let left=1200,timer=null;
+function drawSteps(){
+  const done=(1200-left)/60;
+  $("#steps").innerHTML=steps.map(([a,b,t,d])=>`<div class="step ${done>=a&&done<b&&timer?"now":""}"><b>${a}-${b} min · ${t}</b><br>${typeof d=="function"?d():d}</div>`).join("");
+  $("#clock").textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
+}
+$("#band").onchange=drawSteps;
+$("#start").onclick=()=>{
+  if(timer){clearInterval(timer);timer=null;$("#start").textContent="Resume";drawSteps();return}
+  $("#start").textContent="Pause";
+  timer=setInterval(()=>{left--;if(left<=0){left=0;clearInterval(timer);timer=null;$("#start").textContent="Start"}drawSteps()},1000);drawSteps();
+};
+$("#reset").onclick=()=>{clearInterval(timer);timer=null;left=1200;$("#start").textContent="Start";drawSteps()};
+drawSteps();
+
+/* Two paths */
+const levels=[["Up to Class 5",8000],["Class 10",12000],["Class 12",16000],["Graduate",28000],["Postgraduate",40000]];
+levels.forEach((l,i)=>{
+  ["#stopAt","#goTo"].forEach(s=>$(s).add(new Option(l[0],i)));
+  $("#edit").insertAdjacentHTML("beforeend",`<div><label for="m${i}">${l[0]}</label><input id="m${i}" type="number" min="0" step="500" value="${l[1]}"></div>`);
+});
+$("#stopAt").value=1;$("#goTo").value=3;
+function drawPaths(){
+  const y=+$("#years").value||40, a=+$("#stopAt").value, b=+$("#goTo").value;
+  const tot=levels.map((l,i)=>(+$("#m"+i).value||0)*12*y), max=Math.max(...tot,1);
+  $("#bars").innerHTML=levels.map((l,i)=>`<div class="bar ${i==a||i==b?"pick":""}"><span>${l[0]}</span><div class="track"><div class="fill" style="width:${tot[i]/max*100}%"></div></div><b>${fmt(tot[i])}</b></div>`).join("");
+  const d=tot[b]-tot[a];
+  $("#gain").textContent=d>0?`${levels[b][0]} adds about ${fmt(d)} over ${y} years.`:"Pick a higher level in the second box to see the gap.";
+  $("#gainNote").textContent="Simple estimate: monthly income × 12 × working years. It ignores inflation, fees and job changes.";
+}
+document.querySelectorAll("#paths select,#paths input").forEach(e=>e.oninput=drawPaths);drawPaths();
+
+/* My goal */
+const jobs={"Doctor":["Biology","Chemistry","Maths","English"],"Engineer":["Maths","Physics","Drawing","Computer science"],
+"Game developer":["Maths","Computer science","English","Art"],"Farmer or agri-entrepreneur":["Biology","Maths","Business studies","Geography"],
+"Pilot":["Maths","Physics","English","Geography"],"Chef":["Chemistry","Maths","Languages","Business studies"],
+"Teacher":["Your favourite subject","Languages","Psychology","Communication"],"Content creator":["Languages","Computer science","Art","Business studies"]};
+Object.keys(jobs).forEach(j=>$("#job").add(new Option(j)));
+$("#make").onclick=()=>{
+  const j=$("#job").value,p=$("#plan");p.hidden=false;p.innerHTML="";
+  const h=document.createElement("h2");h.textContent="Goal: "+j;p.append(h);
+  const c=document.createElement("div");c.className="chips";
+  jobs[j].forEach(s=>{const x=document.createElement("span");x.className="chip";x.textContent=s;c.append(x)});p.append(c);
+  const t=document.createElement("p");
+  t.textContent=`Hardest for me: ${$("#hard").value||"not chosen yet"}. This week I will: ${$("#act").value||"choose one small action"}.`;p.append(t);
+};
+
+/* Poll */
+const polls=[["Why do you come to school?",["To learn","To meet friends","My parents want me to","Not sure yet"]],
+["What stops you from learning most?",["Boring lessons","Hard subjects","No quiet place at home","Feeling shy to ask"]],
+["What would help you most?",["Help after class","Real-life examples","Study group","A mentor"]]];
+let votes=polls.map(p=>p[1].map(()=>0));
+function drawPoll(){
+  $("#polls").innerHTML="";
+  polls.forEach(([q,o],qi)=>{
+    const d=document.createElement("div");d.className="poll";const h=document.createElement("b");h.textContent=q;d.append(h);
+    const tot=Math.max(1,...votes[qi]);
+    o.forEach((t,oi)=>{
+      const r=document.createElement("div");r.className="opt";
+      const b=document.createElement("button");b.textContent=t;b.onclick=()=>{votes[qi][oi]++;drawPoll()};
+      r.append(b);r.insertAdjacentHTML("beforeend",`<div class="track"><div class="fill" style="width:${votes[qi][oi]/tot*100}%"></div></div><b>${votes[qi][oi]}</b>`);d.append(r);
+    });
+    $("#polls").append(d);
+  });
+}
+$("#clear").onclick=()=>{votes=polls.map(p=>p[1].map(()=>0));drawPoll()};drawPoll();
+</script>
+</body>
+</html>
